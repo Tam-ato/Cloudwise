@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Elasticity from "./Elasticity";
-import Elasticity from "./Elasticity";
 
 const TEMPLATES = {
   "College ERP": "5,5,5,5,5,10,20,60,150,300,320,280,200,260,300,240,160,90,60,40,30,20,10,5",
@@ -86,8 +85,6 @@ export default function Home() {
               ))}
             </tbody>
           </table>
-          <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
-          <Elasticity name="PaaS" data={result.paas} price={6} />
           <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
           <Elasticity name="PaaS" data={result.paas} price={6} />
         </section>
