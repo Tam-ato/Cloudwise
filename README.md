@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+﻿# CloudWise
 
-## Getting Started
+## 1. Project overview
+- Name: CloudWise
+- Student: Tamanna Thakur, 2500321540204
+- Problem: 2, CloudWise
+- Summary: Recommends cloud models, compares monthly costs and simulates elastic scaling.
 
-First, run the development server:
+## 2. System parameters
+Set in `lib/config.js`: target utilisation 70%, minimum 1 instance, scale-up delay 1 hour.
+The rate card is in the same file.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Assumptions: SaaS and on-premise pay no storage or transfer; PaaS has no limit on instances added per hour; each on-premise server has its own purchase and upkeep cost; a breach means traffic exceeds the running capacity.
+
+## 3. Technical architecture
+```mermaid
+flowchart LR
+  U[Browser] --> F[Next.js pages on Vercel]
+  F --> A[API routes: Vercel serverless functions]
+  A --> D[(MongoDB Atlas)]
+  G[GitHub] -->|auto deploy| F
 ```
+| Layer | Service | Model | Why |
+|---|---|---|---|
+| Frontend | Vercel | PaaS | We supply code, Vercel runs it |
+| Backend | Vercel functions | PaaS (serverless) | Scales with requests |
+| Database and storage | MongoDB Atlas M0 | PaaS (managed database) | No server to manage |
+| Code | GitHub | SaaS | Hosted and ready to use |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deployment model: public cloud. The app is stateless; data is kept in Atlas.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 4. Proof of zero cost
+Vercel Hobby, MongoDB Atlas M0 and GitHub free. No card was entered and no paid plan was started.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 5. Scaling to 800 users
+Vercel adds function instances automatically. The free database is likely to fail first, through its connection and operation limits, so saving and comparing would slow down or fail. Estimates use no database. Fixes: smaller connection pools, caching, or a larger database tier.
 
-## Learn More
+## 6. Setup and API
+Run `npm install`, copy `.env.example` to `.env.local`, fill in `MONGODB_URI`, then `npm run dev`.
 
-To learn more about Next.js, take a look at the following resources:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Roll number, problem and commit |
+| POST | /api/estimate | Body: traffic (24 numbers), users, storageGB, dataOutGB, needsOS, onCampus, shared |
+| POST | /api/scenarios | Body: name, input (same fields as above) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 7. Important links
+- Live demo: https://cloudwise-gamma.vercel.app
+- Health: https://cloudwise-gamma.vercel.app/health
+- Repository: https://github.com/Tam-ato/Cloudwise
+- Demo video: ADD LINK
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 8. Declaration
+This is my own individual work. I used Claude (AI) for code, debugging and documentation.
