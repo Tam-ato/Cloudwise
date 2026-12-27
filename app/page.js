@@ -1,69 +1,99 @@
-import Image from "next/image";
+﻿"use client";
+import { useState } from "react";
+import Link from "next/link";
+import Elasticity from "./Elasticity";
+import Elasticity from "./Elasticity";
+
+const TEMPLATES = {
+  "College ERP": "5,5,5,5,5,10,20,60,150,300,320,280,200,260,300,240,160,90,60,40,30,20,10,5",
+  "Food delivery": "20,10,5,5,5,10,30,60,90,100,150,300,420,350,180,120,130,200,350,450,400,250,100,50",
+};
 
 export default function Home() {
+  const [form, setForm] = useState({ users: 100, storageGB: 10, dataOutGB: 20,
+    traffic: TEMPLATES["College ERP"], needsOS: false, onCampus: false, shared: false });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const set = (key, value) => setForm({ ...form, [key]: value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setError("");
+    setResult(null);
+    const traffic = form.traffic.split(",").filter((v) => v.trim()).map(Number);
+    const res = await fetch("/api/estimate", {
+      method: "POST",
+      body: JSON.stringify({ ...form, traffic, users: Number(form.users),
+        storageGB: Number(form.storageGB), dataOutGB: Number(form.dataOutGB) }),
+    });
+    const data = await res.json();
+    if (res.ok) setResult(data);
+    else setError(data.error);
+  }
+
+  const number = (key, label) => (
+    <label>{label}
+      <input type="number" min="0" required value={form[key]}
+        onChange={(e) => set(key, e.target.value)} />
+    </label>
+  );
+  const check = (key, label) => (
+    <label className="check">
+      <input type="checkbox" checked={form[key]}
+        onChange={(e) => set(key, e.target.checked)} /> {label}
+    </label>
+  );
+  const rows = [["onDemand", "IaaS on-demand"], ["reserved", "IaaS reserved"],
+    ["paas", "PaaS"], ["saas", "SaaS"], ["onPrem", "On-premise"]];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main>
+      <h1>CloudWise</h1>
+      <p><Link href="/how-we-decide">How we decide</Link></p>
+      <form onSubmit={submit}>
+        {number("users", "Users")}
+        {number("storageGB", "Storage (GB)")}
+        {number("dataOutGB", "Data out per month (GB)")}
+        <label>Traffic template
+          <select onChange={(e) => set("traffic", TEMPLATES[e.target.value])}>
+            {Object.keys(TEMPLATES).map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <label>Requests per second, 24 values (hour 0 to 23)
+          <textarea rows="3" value={form.traffic}
+            onChange={(e) => set("traffic", e.target.value)} />
+        </label>
+        {check("needsOS", "I need OS-level control")}
+        {check("onCampus", "Data must stay on campus")}
+        {check("shared", "Shared with other colleges")}
+        <button>Estimate</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {result && (
+        <section>
+          <h2>Use {result.recommendation.service} on a {result.recommendation.deployment} cloud</h2>
+          <ul>{result.recommendation.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          <table>
+            <thead><tr><th>Option</th><th>Compute</th><th>Storage</th><th>Transfer</th><th>Total / month</th></tr></thead>
+            <tbody>
+              {rows.map(([key, name]) => (
+                <tr key={key}>
+                  <td>{name}</td>
+                  {["compute", "storage", "transfer", "total"].map((c) => (
+                    <td key={c}>₹{result[key][c].toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
+          <Elasticity name="PaaS" data={result.paas} price={6} />
+          <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
+          <Elasticity name="PaaS" data={result.paas} price={6} />
+        </section>
+      )}
+    </main>
   );
 }
+
+
