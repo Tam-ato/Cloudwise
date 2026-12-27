@@ -18,3 +18,5 @@ th, td { border-bottom: 1px solid #dde3ee; padding: 8px; text-align: left; }
 .bar { width: 100%; background: #2456a6; color: white; font-size: 11px; text-align: center; }
 .breach { background: #b00020; }
 .slot small { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 10px; }
+.wide { max-width: 1400px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }

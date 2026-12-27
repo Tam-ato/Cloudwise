@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Elasticity from "./Elasticity";
+import SaveScenario from "./SaveScenario";
 
 const TEMPLATES = {
   "College ERP": "5,5,5,5,5,10,20,60,150,300,320,280,200,260,300,240,160,90,60,40,30,20,10,5",
@@ -48,7 +49,7 @@ export default function Home() {
   return (
     <main>
       <h1>CloudWise</h1>
-      <p><Link href="/how-we-decide">How we decide</Link></p>
+      <p><Link href="/how-we-decide">How we decide</Link> | <Link href="/compare">Compare scenarios</Link></p>
       <form onSubmit={submit}>
         {number("users", "Users")}
         {number("storageGB", "Storage (GB)")}
@@ -70,6 +71,7 @@ export default function Home() {
       {error && <p className="error">{error}</p>}
       {result && (
         <section>
+          <SaveScenario form={form} />
           <h2>Use {result.recommendation.service} on a {result.recommendation.deployment} cloud</h2>
           <ul>{result.recommendation.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <table>
@@ -92,5 +94,6 @@ export default function Home() {
     </main>
   );
 }
+
 
 
