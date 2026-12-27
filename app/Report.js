@@ -1,4 +1,5 @@
 ﻿import Elasticity from "./Elasticity";
+import Extras from "./Extras";
 import { estimate } from "@/lib/calc";
 import { recommend } from "@/lib/recommend";
 
@@ -25,8 +26,10 @@ export default function Report({ scenario }) {
           ))}
         </tbody>
       </table>
+      <Extras costs={costs} />
       <Elasticity name="IaaS on-demand" data={costs.onDemand} price={costs.onDemand.price} />
       <Elasticity name="PaaS" data={costs.paas} price={6} />
     </section>
   );
 }
+

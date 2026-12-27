@@ -20,3 +20,4 @@ th, td { border-bottom: 1px solid #dde3ee; padding: 8px; text-align: left; }
 .slot small { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 10px; }
 .wide { max-width: 1400px; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }
+@media print { form, label, button, a { display: none; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .columns { display: block; } }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Elasticity from "./Elasticity";
+import Extras from "./Extras";
 import SaveScenario from "./SaveScenario";
 
 const TEMPLATES = {
@@ -87,13 +88,15 @@ export default function Home() {
               ))}
             </tbody>
           </table>
-          <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
+          <Extras costs={result} />
+      <Elasticity name="IaaS on-demand" data={result.onDemand} price={result.onDemand.price} />
           <Elasticity name="PaaS" data={result.paas} price={6} />
         </section>
       )}
     </main>
   );
 }
+
 
 
 

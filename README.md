@@ -6,11 +6,13 @@
 - Problem: 2, CloudWise
 - Summary: Recommends cloud models, compares monthly costs and simulates elastic scaling.
 
+- Bonus features: break-even chart and PDF export
+
 ## 2. System parameters
 Set in `lib/config.js`: target utilisation 70%, minimum 1 instance, scale-up delay 1 hour.
 The rate card is in the same file.
 
-Assumptions: SaaS and on-premise pay no storage or transfer; PaaS has no limit on instances added per hour; each on-premise server has its own purchase and upkeep cost; a breach means traffic exceeds the running capacity.
+Assumptions: SaaS and on-premise pay no storage or transfer; PaaS has no limit on instances added per hour; each on-premise server has its own purchase and upkeep cost; a breach means traffic exceeds the running capacity. For break-even, server hardware is paid upfront.
 
 ## 3. Technical architecture
 ```mermaid
@@ -52,3 +54,4 @@ Run `npm install`, copy `.env.example` to `.env.local`, fill in `MONGODB_URI`, t
 
 ## 8. Declaration
 This is my own individual work. I used Claude (AI) for code, debugging and documentation.
+
